@@ -4,7 +4,7 @@ labels = {}
 instruction = []
 pc = 1
 
-instructions = {
+opcodes = {
     "NOP": "0000",
     "ADD": "0001",
     "SUB":  "0010",
@@ -48,13 +48,13 @@ flags = {
     "nocarry": "0100", #4
 }
 
-def assemble(instruction):
-    parts = instruction.split()
+def assemble(input):
+    parts = input.split()
     for label in labels:
         if label in parts:
             parts[parts.index(label)] = str(labels[label])
     
-    opcode = instructions[parts[0]]
+    opcode = opcodes[parts[0]]
     operand = ""
     
     if parts[0] == "ADD" or parts[0] == "SUB":
@@ -92,6 +92,7 @@ def assemble_file(filename):
     sheet.title = "program"
 
     row = 1
+    col = 1
 
     with open(filename, "r") as file:
         for line in file:
@@ -108,8 +109,12 @@ def assemble_file(filename):
             pc += 1
             instruction.append(line)    
         for line in instruction:
-            sheet.cell(row=row, column=1, value=assemble(line))
+            assembled_line = assemble(line)
+            for i in assembled_line:
+                sheet.cell(row=row, column=col, value=i)
+                col += 1
             row += 1
+            col = 1
     workbook.save("assembled.xlsx")
     print("Assembly complete!")
     
