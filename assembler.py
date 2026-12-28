@@ -14,6 +14,8 @@ opcodes = {
     "ADI":   "0110",
     "JMP": "0111",
     "BRH": "1000",
+    "CAL": "1001",
+    "RET": "1010",
     
     "INC": "0110",
     "DEC": "0110",
@@ -43,12 +45,13 @@ registers = {
 
 flags = {
     "zero": "0001", #1
-    "nozero": "0010", #2
+    "notzero": "0010", #2
     "carry": "0011", #3
-    "nocarry": "0100", #4
+    "notcarry": "0100", #4
 }
 
 def assemble(input):
+    global row
     parts = input.split()
     for label in labels:
         if label in parts:
@@ -71,6 +74,11 @@ def assemble(input):
         cond = flags[parts[1]]
         value = bin(int(parts[2]))[2:].zfill(8)
         operand = cond + value
+    elif parts[0] == "CAL":
+        value = bin(int(parts[1]))[2:].zfill(8)
+        operand = "0000" + value
+    elif parts[0] == "RET":
+        operand = "000000000000"
     elif parts[0] == "NOP" or parts[0] == "HLT":
         operand = "000000000000"
     else: 
@@ -108,8 +116,8 @@ def assemble_file(filename):
                 line = line.replace(label, "").strip()
             pc += 1
             instruction.append(line)    
-        for line in instruction:
-            assembled_line = assemble(line)
+        for item in instruction:
+            assembled_line = assemble(item)
             for i in assembled_line:
                 sheet.cell(row=row, column=col, value=i)
                 col += 1
