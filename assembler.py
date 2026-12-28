@@ -1,5 +1,9 @@
 from openpyxl import Workbook
 
+labels = {}
+instruction = []
+pc = 1
+
 instructions = {
     "NOP": "0000",
     "ADD": "0001",
@@ -44,13 +48,13 @@ flags = {
     "nocarry": "0100", #4
 }
 
-def assemble(input):
-    parts = input.split()
-    while len(parts) < 4:
-        parts.append("0")
+def assemble(instruction):
+    parts = instruction.split()
+    for label in labels:
+        if label in parts:
+            parts[parts.index(label)] = str(labels[label])
     
     opcode = instructions[parts[0]]
-    
     operand = ""
     
     if parts[0] == "ADD" or parts[0] == "SUB":
@@ -61,22 +65,24 @@ def assemble(input):
             result = "0000"
         operand = D1+D2+result
     elif parts[0] == "JMP":
-        value = format(int(parts[1]), "08b")
+        value = bin(int(parts[1]))[2:].zfill(8)
         operand = "0000" + value
     elif parts[0] == "BRH":
         cond = flags[parts[1]]
-        value = format(int(parts[2]), "08b")
+        value = bin(int(parts[2]))[2:].zfill(8)
         operand = cond + value
     elif parts[0] == "NOP" or parts[0] == "HLT":
         operand = "000000000000"
     else: 
         reg = registers[parts[1]]
-        if parts[0] == "INC":
-            value == "00000001"
+        if parts[0] == "RSH" or parts[0] == "LSH":
+            value = "00000000"
+        elif parts[0] == "LDI" or parts[0] == "ADI":
+            value = bin(int(parts[2]))[2:].zfill(8)
+        elif parts[0] == "INC":
+            value = "00000001"
         elif parts[0] == "DEC":
-            value == "11111111"
-        elif parts[0] == "ADI":
-            value = format(int(parts[2]), "08b")
+            value = "11111111"
         operand = reg+value
     return opcode + operand 
 
@@ -89,16 +95,21 @@ def assemble_file(filename):
 
     with open(filename, "r") as file:
         for line in file:
+            global pc
             line = line.strip()
             if not line:
                 continue
             if line.startswith("/"):
                 continue
-            machine_code = assemble(line)
-            for column, bit in enumerate(machine_code, start=1):
-                sheet.cell(row=row, column=column).value = int(bit)
+            if line.startswith("."):
+                label = line.split(" ")[0].strip()
+                labels[label] = pc
+                line = line.replace(label, "").strip()
+            pc += 1
+            instruction.append(line)    
+        for line in instruction:
+            sheet.cell(row=row, column=1, value=assemble(line))
             row += 1
-
     workbook.save("assembled.xlsx")
     print("Assembly complete!")
     
