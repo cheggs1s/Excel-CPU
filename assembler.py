@@ -73,8 +73,10 @@ def assemble(input):
         reg = registers[parts[1]]
         if parts[0] == "RSH" or parts[0] == "LSH":
             value = "00000000"
-        elif parts[0] == "LDI" or parts[0] == "ADI" or parts[0] == "LOD" or parts[0] == "STR":
+        elif parts[0] == "LDI" or parts[0] == "ADI":
             value = bin(int(parts[2]))[2:].zfill(8)
+        elif parts[0] == "LOD" or parts[0] == "STR":
+            value = registers[parts[2]]
         elif parts[0] == "INC":
             value = "00000001"
         elif parts[0] == "DEC":
