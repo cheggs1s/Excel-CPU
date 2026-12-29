@@ -1,6 +1,4 @@
-CAL .first
+LDI R1 42
+STR R1 10
+LOD R2 10
 HLT
-.first CAL .second
-RET
-.second NOP
-RET

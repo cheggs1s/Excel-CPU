@@ -16,6 +16,8 @@ opcodes = {
     "BRH": "1000",
     "CAL": "1001",
     "RET": "1010",
+    "LOD": "1011",
+    "STR": "1100",
     
     "INC": "0110",
     "DEC": "0110",
@@ -25,22 +27,8 @@ opcodes = {
 }
 
 registers = {
-    "R0":  "0000",
-    "R1":  "0001",
-    "R2":  "0010",
-    "R3":  "0011",
-    "R4":  "0100",
-    "R5":  "0101",
-    "R6":  "0110",
-    "R7":  "0111",
-    "R8":  "1000",
-    "R9":  "1001",
-    "R10": "1010",
-    "R11": "1011",
-    "R12": "1100",
-    "R13": "1101",
-    "R14": "1110",
-    "R15": "1111"
+    **{f"R{i}": f"{i:04b}" for i in range(16)},
+    **{f"M{i}": f"{i:08b}" for i in range(256)},
 }
 
 flags = {
@@ -85,7 +73,7 @@ def assemble(input):
         reg = registers[parts[1]]
         if parts[0] == "RSH" or parts[0] == "LSH":
             value = "00000000"
-        elif parts[0] == "LDI" or parts[0] == "ADI":
+        elif parts[0] == "LDI" or parts[0] == "ADI" or parts[0] == "LOD" or parts[0] == "STR":
             value = bin(int(parts[2]))[2:].zfill(8)
         elif parts[0] == "INC":
             value = "00000001"
