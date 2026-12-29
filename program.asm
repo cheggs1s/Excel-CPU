@@ -1,4 +1,6 @@
-CAL .test
+CAL .first
 HLT
-.test NOP
+.first CAL .second
+RET
+.second NOP
 RET
