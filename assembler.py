@@ -30,7 +30,7 @@ opcodes = {
 
 registers = {
     **{f"R{i}": f"{i:04b}" for i in range(16)},
-    **{f"M{i}": f"{i:08b}" for i in range(256)},
+    **{f"M{i}": f"{i + 1:08b}" for i in range(255)},
 }
 
 flags = {
