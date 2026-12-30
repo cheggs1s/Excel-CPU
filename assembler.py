@@ -12,12 +12,14 @@ opcodes = {
     "RSH": "0100",
     "LDI":  "0101",
     "ADI":   "0110",
-    "JMP": "0111",
-    "BRH": "1000",
-    "CAL": "1001",
-    "RET": "1010",
-    "LOD": "1011",
-    "STR": "1100",
+    "AND":  "0111",
+    "XOR":  "1000",
+    "JMP": "1001",
+    "BRH": "1010",
+    "CAL": "1011",
+    "RET": "1100",
+    "LOD": "1101",
+    "STR": "1110",
     
     "INC": "0110",
     "DEC": "0110",
@@ -48,7 +50,7 @@ def assemble(input):
     opcode = opcodes[parts[0]]
     operand = ""
     
-    if parts[0] == "ADD" or parts[0] == "SUB":
+    if parts[0] == "ADD" or parts[0] == "SUB" or parts[0] == "AND" or parts[0] == "XOR" or parts[0] == "CMP":
         D1 = registers[parts[1]]
         D2 = registers[parts[2]]
         result = registers[parts[3]]
@@ -67,7 +69,15 @@ def assemble(input):
         operand = "0000" + value
     elif parts[0] == "RET":
         operand = "000000000000"
-    elif parts[0] == "NOP" or parts[0] == "HLT":
+    elif parts[0] == "NOP":
+        try:
+            if parts[1] == "DISPLAY":
+                operand = "000000000001"
+            elif parts[1] == "MAIN":
+                operand = "000000000000"
+        except IndexError:
+            operand = "000000000000"
+    elif parts[0] == "HLT":
         operand = "000000000000"
     else: 
         reg = registers[parts[1]]
