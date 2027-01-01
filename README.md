@@ -1,4 +1,3 @@
-
 # EXCEL 16-BIT CPU
 
 A 16-bit processor built from scratch in Microsoft Excel 2016 using spreadsheet formulas to simulate the behavior of a conventional CPU. The project includes a custom instruction set, a Python assembler, and a graphics compiler for rendering images.
@@ -19,36 +18,48 @@ A 16-bit processor built from scratch in Microsoft Excel 2016 using spreadsheet 
 
 The processor uses a custom 16-bit instruction format consisting of a 4-bit opcode and a 12-bit operand field. For more information, check out sheet "ASM" in CPU.xlsx
 
-### Core Instructions
+## Instruction Set
 
-| Instruction | Opcode   | Description                               |
-| ----------- | -------- | ----------------------------------------- |
-| NOP         | `0000` | No operation. Also used to select RAM.    |
-| ADD         | `0001` | Adds two registers.                       |
-| SUB         | `0010` | Subtracts two registers.                  |
-| LSH         | `0011` | Left-shifts a register.                   |
-| RSH         | `0100` | Right-shifts a register.                  |
-| LDI         | `0101` | Loads an immediate value into a register. |
-| ADI         | `0110` | Adds an immediate value to a register.    |
-| AND         | `0111` | Performs a bitwise AND.                   |
-| XOR         | `1000` | Performs a bitwise XOR.                   |
-| JMP         | `1001` | Performs an unconditional jump.           |
-| BRH         | `1010` | Performs a conditional branch.            |
-| CAL         | `1011` | Calls a subroutine.                       |
-| RET         | `1100` | Returns from a subroutine.                |
-| LOD         | `1101` | Loads data from memory.                   |
-| STR         | `1110` | Stores data in memory.                    |
-| HLT         | `1111` | Halts execution.                          |
+| Instruction | Format           | Description                                                             |
+| ----------- | ---------------- | ----------------------------------------------------------------------- |
+| NOP         | `NOP`          | Performs no operation.                                                  |
+| NOP         | `NOP MAIN`     | Selects Main RAM.                                                       |
+| NOP         | `NOP DISPLAY`  | Selects Display RAM.                                                    |
+| ADD         | `ADD R1 R2 R3` | Adds R1 and R2, storing the result in R3.                               |
+| SUB         | `SUB R1 R2 R3` | Subtracts R2 from R1, storing the result in R3.                         |
+| LSH         | `LSH R1`       | Shifts a register left by one bit.                                      |
+| RSH         | `RSH R1`       | Shifts a register right by one bit.                                     |
+| LDI         | `LDI R1 10`    | Loads an immediate value into a register.                               |
+| ADI         | `ADI R1 10`    | Adds an immediate value to a register.                                  |
+| AND         | `AND R1 R2 R3` | Performs a bitwise AND between two registers, storing the result in R3. |
+| XOR         | `XOR R1 R2 R3` | Performs a bitwise XOR between two registers, storing the result in R3. |
+| JMP         | `JMP 10`       | Unconditionally jumps to an instruction address.                        |
+| BRH         | `BRH zero 10`  | Branches to an instruction address if the specified condition is met.   |
+| CAL         | `CAL 10`       | Calls a subroutine at the specified instruction address.                |
+| RET         | `RET`          | Returns from a subroutine.                                              |
+| LOD         | `LOD R1 M1`    | Loads data from memory into a register.                                 |
+| STR         | `STR R1 M1`    | Stores register data into memory.                                       |
+| HLT         | `HLT`          | Halts program execution.                                                |
+| INC         | `INC R1`       | Increments a register by 1.                                             |
+| DEC         | `DEC R1`       | Decrements a register by 1.                                             |
+| CMP         | `CMP R1 R2 R3` | Compares two registers through subtraction and sets the flags.          |
 
-### Additional Instructions
+### Branch Conditions
 
-These instructions are supported by the assembler and reuse existing opcodes.
+The `BRH` instruction supports the following conditions:
 
-|     | FORMAT           | Description                                            |
-| --- | ---------------- | ------------------------------------------------------ |
-| INC | `INC R1`       | Increments a register by 1.                            |
-| DEC | `DEC R2`       | Decrements a register by 1.                            |
-| CMP | `CMP R1 R2 R3` | Compares two registers through subtraction. Sets flags |
+| Condition | Format              |
+| --------- | ------------------- |
+| Zero      | `BRH zero 10`     |
+| Not Zero  | `BRH notzero 10`  |
+| Carry     | `BRH carry 10`    |
+| Not Carry | `BRH notcarry 10` |
+
+### Additional Notes
+
+- `INC`, `DEC`, and `ADI` share the same opcode and are distinguished by their immediate values.
+- `CMP` reuses the `SUB` opcode and stores the comparison result in R0, while updating the processor flags.
+- Labels can be used in place of numeric instruction addresses for jumps, branches, and subroutine calls.
 
 ### Assembler Syntax
 
